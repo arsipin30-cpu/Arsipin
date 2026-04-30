@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Kearsipan - Arsipin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Animasi masuk */
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Drag and Drop Visuals */
+        .dragging { opacity: 0.5; transform: scale(0.95); }
+        .drag-over { border-color: #4f46e5 !important; background-color: #eef2ff !important; transform: scale(1.02); }
+
+        /* Toast Notifikasi */
+        #toast { 
+            visibility: hidden; min-width: 250px; text-align: center; border-radius: 999px; 
+            padding: 12px 24px; position: fixed; z-index: 100; bottom: 30px; left: 50%; 
+            transform: translateX(-50%); opacity: 0; transition: all 0.4s; font-weight: 600; 
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); 
+        }
+        #toast.show { visibility: visible; opacity: 1; bottom: 50px; }
+    </style>
+</head>
+<body class="bg-[#FAFAFA] text-slate-800 min-h-screen selection:bg-indigo-500 selection:text-white flex flex-col">
+    
+    <div id="toast">Notifikasi</div>
+
+    <nav class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <a href="index.html" class="font-bold text-2xl tracking-tight text-white flex items-center gap-2">
+                    <img src="Arsipin_Fix-removebg-preview(1).png" alt="Logo Arsipin" class="h-10 w-auto">
+                </a>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="index.html" class="text-slate-400 hover:bg-slate-800 hover:text-white px-5 py-2.5 rounded-full font-medium text-sm transition-colors">Materi</a>
+                    <a href="video.html" class="text-slate-400 hover:bg-slate-800 hover:text-white px-5 py-2.5 rounded-full font-medium text-sm transition-colors">Video</a>
+                    <a href="simulasi.html" class="bg-slate-800 text-white px-5 py-2.5 rounded-full font-semibold text-sm shadow-inner">Simulasi</a>
+                    <a href="kuis.html" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2.5 rounded-full font-semibold text-sm ml-4 transition-all shadow-sm">Main Kuis!</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-4 py-10 sm:py-16 flex-grow w-full">
+        
+        <div class="mb-10 text-center">
+            <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 mb-4">Ruang Simulasi Kearsipan</h1>
+            <div class="flex justify-center items-center gap-2 text-sm font-bold text-slate-400">
+                <span id="step-1" class="px-4 py-1.5 bg-indigo-600 text-white rounded-full">1. Klasifikasi</span>
+                <span class="text-slate-300">→</span>
+                <span id="step-2" class="px-4 py-1.5 bg-slate-200 rounded-full">2. Penyimpanan</span>
+                <span class="text-slate-300">→</span>
+                <span id="step-3" class="px-4 py-1.5 bg-slate-200 rounded-full">3. Penemuan</span>
+            </div>
+        </div>
+
+        <div id="level-1" class="fade-in bg-white p-8 md:p-12 rounded-3xl border border-slate-200 shadow-sm">
+            <h2 class="text-2xl font-bold text-slate-900 mb-2">Level 1: Mengklasifikasi Surat</h2>
+            <p class="text-slate-500 mb-8">Baca isi surat di bawah ini, lalu ketikkan <strong>Kode Klasifikasi</strong> yang tepat berdasarkan daftar subjek.</p>
+
+            <div class="flex flex-col md:flex-row gap-8 items-start">
+                <div class="w-full md:w-1/2 bg-amber-50 p-6 rounded-2xl border border-amber-200 shadow-inner relative">
+                    <div class="absolute top-4 right-4 text-3xl opacity-50">✉️</div>
+                    <p class="text-xs text-slate-500 font-bold mb-4 uppercase tracking-wider border-b border-amber-200 pb-2">Surat Masuk</p>
+                    <p class="text-slate-800 leading-relaxed text-sm mb-4">
+                        <strong>Perihal:</strong> Permohonan Izin Sakit<br><br>
+                        Dengan hormat,<br>
+                        Saya yang bertanda tangan di bawah ini, Ibu Arliani, memohon izin tidak masuk kerja pada hari ini dikarenakan sakit. Surat keterangan dokter telah saya lampirkan.
+                    </p>
+                </div>
+
+                <div class="w-full md:w-1/2 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Masukkan Kode Surat (Berdasarkan Materi):</label>
+                    <p class="text-xs text-slate-500 mb-4">*Petunjuk: Masuk ke kategori Kepegawaian -> Izin -> Izin Sakit</p>
+                    <input type="text" id="input-kode" placeholder="Ketik kode (Contoh: KP.03.1)" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all uppercase mb-4 text-lg font-bold text-slate-800">
+                    <button onclick="cekLevel1()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition-all">Verifikasi & Lanjut</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="level-2" class="hidden fade-in bg-white p-8 md:p-12 rounded-3xl border border-slate-200 shadow-sm">
+            <h2 class="text-2xl font-bold text-slate-900 mb-2">Level 2: Penyimpanan Surat</h2>
+            <p class="text-slate-500 mb-8">Tarik (Drag) surat yang sudah diklasifikasi dan lepaskan (Drop) ke dalam laci/folder kategori utama yang tepat.</p>
+
+            <div class="flex flex-col items-center">
+                <div id="surat-drag" draggable="true" ondragstart="drag(event)" data-kategori="KP" class="cursor-grab bg-white p-4 w-64 rounded-xl border-2 border-indigo-200 shadow-lg text-center mb-10 hover:-translate-y-1 transition-transform">
+                    <span class="text-4xl block mb-2">📄</span>
+                    <strong class="text-slate-800 block text-sm">Surat Ibu Arliani</strong>
+                    <span class="inline-block mt-2 px-2 py-1 bg-indigo-100 text-indigo-700 text-xs font-bold rounded">Kode: KP.03.1</span>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full">
+                    <div id="folder-KP" ondrop="dropLevel2(event)" ondragover="allowDrop(event)" data-folder="KP" class="bg-blue-50 border-2 border-dashed border-blue-300 p-6 rounded-2xl text-center text-blue-800 font-bold transition-all">
+                        <span class="text-4xl block mb-2 pointer-events-none">📁</span> Kepegawaian (KP)
+                    </div>
+                    <div id="folder-KU" ondrop="dropLevel2(event)" ondragover="allowDrop(event)" data-folder="KU" class="bg-emerald-50 border-2 border-dashed border-emerald-300 p-6 rounded-2xl text-center text-emerald-800 font-bold transition-all">
+                        <span class="text-4xl block mb-2 pointer-events-none">📁</span> Keuangan (KU)
+                    </div>
+                    <div id="folder-UM" ondrop="dropLevel2(event)" ondragover="allowDrop(event)" data-folder="UM" class="bg-purple-50 border-2 border-dashed border-purple-300 p-6 rounded-2xl text-center text-purple-800 font-bold transition-all">
+                        <span class="text-4xl block mb-2 pointer-events-none">📁</span> Umum (UM)
+                    </div>
+                    <div id="folder-PM" ondrop="dropLevel2(event)" ondragover="allowDrop(event)" data-folder="PM" class="bg-amber-50 border-2 border-dashed border-amber-300 p-6 rounded-2xl text-center text-amber-800 font-bold transition-all">
+                        <span class="text-4xl block mb-2 pointer-events-none">📁</span> Pemasaran (PM)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="level-3" class="hidden fade-in bg-white p-8 md:p-12 rounded-3xl border border-slate-200 shadow-sm">
+            <h2 class="text-2xl font-bold text-slate-900 mb-2">Level 3: Penemuan Kembali</h2>
+            
+            <div class="bg-indigo-50 border border-indigo-200 p-4 rounded-xl mb-8 flex items-start gap-4">
+                <span class="text-2xl mt-1">👨‍💼</span>
+                <div>
+                    <p class="text-indigo-900 font-bold text-sm uppercase">Instruksi Pimpinan:</p>
+                    <p class="text-indigo-800 font-medium">"Tolong carikan <strong class="text-indigo-900 bg-indigo-200 px-1 rounded">Surat Pesanan Barang</strong> untuk klien kita. Jika sudah ketemu, letakkan di Meja Jawaban."</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-8">
+                <div class="w-full md:w-1/2">
+                    <h3 class="font-bold text-slate-700 mb-4 border-b pb-2">Lemari Arsip Utama</h3>
+                    <div class="space-y-3">
+                        <div class="border border-slate-200 rounded-xl overflow-hidden">
+                            <button onclick="toggleFolder('isi-kp')" class="w-full bg-slate-50 p-4 text-left font-bold text-slate-700 hover:bg-slate-100 flex justify-between">
+                                <span>📁 Kepegawaian (KP)</span> <span>+</span>
+                            </button>
+                            <div id="isi-kp" class="hidden p-4 bg-white border-t border-slate-100 grid grid-cols-2 gap-2">
+                                <div draggable="true" ondragstart="drag(event)" id="file-kp1" class="cursor-grab p-2 bg-slate-50 border border-slate-200 rounded text-xs text-center hover:bg-slate-100">KP.00.1<br>Lamaran Kerja</div>
+                                <div draggable="true" ondragstart="drag(event)" id="file-kp2" class="cursor-grab p-2 bg-slate-50 border border-slate-200 rounded text-xs text-center hover:bg-slate-100">KP.03.1<br>Izin Sakit</div>
+                            </div>
+                        </div>
+                        
+                        <div class="border border-slate-200 rounded-xl overflow-hidden">
+                            <button onclick="toggleFolder('isi-pm')" class="w-full bg-slate-50 p-4 text-left font-bold text-slate-700 hover:bg-slate-100 flex justify-between">
+                                <span>📁 Pemasaran (PM)</span> <span>+</span>
+                            </button>
+                            <div id="isi-pm" class="hidden p-4 bg-white border-t border-slate-100 grid grid-cols-2 gap-2">
+                                <div draggable="true" ondragstart="drag(event)" id="file-pm1" class="cursor-grab p-2 bg-slate-50 border border-slate-200 rounded text-xs text-center hover:bg-slate-100">PM.01.1<br>Brosur</div>
+                                <div draggable="true" ondragstart="drag(event)" id="file-target" data-kunci="benar" class="cursor-grab p-2 bg-white border-2 border-indigo-200 shadow-sm rounded text-xs text-center hover:bg-indigo-50 font-bold text-indigo-700">PM.00.4<br>Surat Pesanan</div>
+                            </div>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-xl overflow-hidden">
+                            <button onclick="toggleFolder('isi-ku')" class="w-full bg-slate-50 p-4 text-left font-bold text-slate-700 hover:bg-slate-100 flex justify-between">
+                                <span>📁 Keuangan (KU)</span> <span>+</span>
+                            </button>
+                            <div id="isi-ku" class="hidden p-4 bg-white border-t border-slate-100 grid grid-cols-2 gap-2">
+                                <div draggable="true" ondragstart="drag(event)" id="file-ku1" class="cursor-grab p-2 bg-slate-50 border border-slate-200 rounded text-xs text-center hover:bg-slate-100">KU.01.1<br>Kwitansi</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full md:w-1/2 flex flex-col">
+                    <h3 class="font-bold text-slate-700 mb-4 border-b pb-2">Meja Jawaban</h3>
+                    <div id="meja-pimpinan" ondrop="dropLevel3(event)" ondragover="allowDrop(event)" class="flex-grow bg-slate-50 border-4 border-dashed border-slate-300 rounded-2xl flex flex-col items-center justify-center p-6 text-slate-400 font-bold transition-all min-h-[200px]">
+                        <span class="text-4xl mb-2 pointer-events-none">📥</span>
+                        <span class="pointer-events-none text-center">Letakkan Arsip Pesanan<br>di sini</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="level-success" class="hidden fade-in bg-white p-12 text-center rounded-3xl border border-slate-200 shadow-lg mt-10">
+            <div class="text-7xl mb-4">🏆</div>
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-4">Simulasi Selesai!</h2>
+            <p class="text-slate-500 mb-8">Luar biasa! Anda telah berhasil menguasai 3 tahapan utama Sistem Subjek: Klasifikasi, Penyimpanan, dan Penemuan Kembali.</p>
+            <button onclick="location.reload()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full transition-all shadow-md">Mainkan Ulang Simulasi</button>
+        </div>
+
+    </main>
+
+    <footer class="bg-slate-900/95 border-t border-slate-800 w-full mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-500 font-medium">
+                <div class="flex items-center gap-2 hover:scale-105 transition-transform duration-300">
+                    <img src="Arsipin_Fix-removebg-preview(1).png" alt="Logo Arsipin" class="h-7 w-auto">
+                </div>
+                <p>&copy; 2026 EduArsip. All rights reserved.</p>
+                <p>Dibuat dengan <span class="text-rose-500 animate-pulse inline-block">❤️</span> untuk pendidikan.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Sistem Toast Notifikasi ---
+        function showToast(msg, type) {
+            const toast = document.getElementById("toast");
+            toast.innerHTML = msg;
+            toast.className = type === 'success' 
+                ? 'show bg-emerald-100 text-emerald-800 border border-emerald-200' 
+                : 'show bg-rose-100 text-rose-800 border border-rose-200';
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 2500);
+        }
+
+        // --- Logika Level 1: Klasifikasi ---
+        function cekLevel1() {
+            const input = document.getElementById('input-kode').value.toUpperCase().trim();
+            // Jawaban benar: KP.03.1 (Izin Sakit)
+            if (input === 'KP.03.1') {
+                showToast("✅ Klasifikasi Benar!", "success");
+                setTimeout(() => {
+                    document.getElementById('level-1').classList.add('hidden');
+                    document.getElementById('level-2').classList.remove('hidden');
+                    
+                    // Update progress bar
+                    document.getElementById('step-1').className = "px-4 py-1.5 bg-indigo-900 text-indigo-300 rounded-full";
+                    document.getElementById('step-2').className = "px-4 py-1.5 bg-indigo-600 text-white rounded-full shadow-md";
+                }, 1000);
+            } else {
+                showToast("❌ Kode salah. Ingat: Izin Sakit masuk ke KP.03.1", "error");
+            }
+        }
+
+        // --- Fungsi Bawaan Drag & Drop HTML5 ---
+        function allowDrop(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.add('drag-over');
+        }
+
+        // Hapus efek visual saat file keluar dari area drop
+        document.querySelectorAll('[ondragover]').forEach(el => {
+            el.addEventListener('dragleave', (e) => {
+                e.currentTarget.classList.remove('drag-over');
+            });
+        });
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+            ev.target.classList.add('dragging');
+            setTimeout(() => ev.target.classList.remove('dragging'), 100);
+        }
+
+        // --- Logika Level 2: Penyimpanan ---
+        function dropLevel2(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.remove('drag-over');
+
+            const dataId = ev.dataTransfer.getData("text");
+            const draggedElement = document.getElementById(dataId);
+            
+            // Ambil data kategori dari file dan folder
+            const kategoriSurat = draggedElement.getAttribute("data-kategori");
+            const targetFolder = ev.currentTarget.getAttribute("data-folder");
+
+            if (kategoriSurat === targetFolder) {
+                // Berhasil masuk folder
+                ev.currentTarget.appendChild(draggedElement);
+                draggedElement.className = "text-center text-xs font-bold text-slate-500 mt-4";
+                draggedElement.innerHTML = "Surat tersimpan ✅";
+                draggedElement.draggable = false;
+                
+                showToast("✅ Berhasil Disimpan di Kepegawaian!", "success");
+
+                // Lanjut ke level 3
+                setTimeout(() => {
+                    document.getElementById('level-2').classList.add('hidden');
+                    document.getElementById('level-3').classList.remove('hidden');
+                    
+                    document.getElementById('step-2').className = "px-4 py-1.5 bg-indigo-900 text-indigo-300 rounded-full";
+                    document.getElementById('step-3').className = "px-4 py-1.5 bg-indigo-600 text-white rounded-full shadow-md";
+                }, 1500);
+
+            } else {
+                showToast("❌ Salah Folder! Kode KP harus masuk Kepegawaian.", "error");
+            }
+        }
+
+        // --- Logika Level 3: Penemuan Kembali ---
+        function toggleFolder(id) {
+            const folder = document.getElementById(id);
+            if(folder.classList.contains('hidden')) {
+                folder.classList.remove('hidden');
+            } else {
+                folder.classList.add('hidden');
+            }
+        }
+
+        function dropLevel3(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.remove('drag-over');
+
+            const dataId = ev.dataTransfer.getData("text");
+            const draggedElement = document.getElementById(dataId);
+            const isCorrect = draggedElement.getAttribute("data-kunci");
+
+            if (isCorrect === "benar") {
+                ev.currentTarget.innerHTML = ""; // Bersihkan teks "Letakkan di sini"
+                ev.currentTarget.appendChild(draggedElement);
+                draggedElement.className = "p-4 bg-emerald-50 border-2 border-emerald-500 text-emerald-800 rounded-xl font-bold text-center w-3/4 scale-110";
+                draggedElement.innerHTML = "✅ PM.00.4 <br> Surat Pesanan Ditemukan!";
+                draggedElement.draggable = false;
+                
+                showToast("🏆 Arsip Berhasil Ditemukan!", "success");
+
+                // Tamat
+                setTimeout(() => {
+                    document.getElementById('level-3').classList.add('hidden');
+                    document.querySelector('.mb-10.text-center').classList.add('hidden'); // Sembunyikan progress
+                    document.getElementById('level-success').classList.remove('hidden');
+                }, 1500);
+
+            } else {
+                showToast("❌ Itu bukan Surat Pesanan (PM.00.4)!", "error");
+            }
+        }
+    </script>
+</body>
+</html>
